@@ -1,0 +1,10 @@
+{
+  "files.exclude": {
+    ".agent": true,
+    ".agents": true,
+    ".claude": true,
+    ".cursor": true,
+    ".gemini": true,
+    ".github/skills": true
+  }
+}

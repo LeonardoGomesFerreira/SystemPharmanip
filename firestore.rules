@@ -1,0 +1,194 @@
+rules_version = '2';
+
+// ═══════════════════════════════════════════════════════════════════
+//  SystemPharmanip — regras de segurança
+//
+//  usuarios/{uid}                          vínculo do login com a empresa
+//  empresas/{empresaId}                    a conta da farmácia (rede); id = uid do dono
+//    membros/{uid}                         quem acessa e com qual papel
+//    unidades/{unidadeId}                  cada loja (matriz, filiais, outras empresas)
+//      .../qualquer subcoleção             dados da unidade (estoque, fórmulas...)
+//    fornecedores/{id}                     compartilhados por todas as unidades
+//    funcionarios/{id}                     compartilhados por todas as unidades
+//  xmls/{chaveDeAcesso}                    notas fiscais, disponíveis para todas as farmácias
+//
+//  Ninguém de fora da empresa lê ou grava nada dela.
+// ═══════════════════════════════════════════════════════════════════
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() {
+      return request.auth != null;
+    }
+
+    function texto(valor, minimo, maximo) {
+      return valor is string && valor.size() >= minimo && valor.size() <= maximo;
+    }
+
+    function caminhoEmpresa(e) {
+      return /databases/$(database)/documents/empresas/$(e);
+    }
+
+    function caminhoMembro(e) {
+      return /databases/$(database)/documents/empresas/$(e)/membros/$(request.auth.uid);
+    }
+
+    function ehMembro(e) {
+      return logado() && exists(caminhoMembro(e)) && get(caminhoMembro(e)).data.ativo == true;
+    }
+
+    function papel(e) {
+      return get(caminhoMembro(e)).data.papel;
+    }
+
+    function ehDono(e) {
+      return logado() && get(caminhoEmpresa(e)).data.donoUid == request.auth.uid;
+    }
+
+    // Dono ou gerente
+    function administra(e) {
+      return ehMembro(e) && papel(e) in ['dono', 'gerente'];
+    }
+
+    function veTodasUnidades(e) {
+      return ehMembro(e) && '*' in get(caminhoMembro(e)).data.unidades;
+    }
+
+    function acessaUnidade(e, u) {
+      return ehMembro(e) && get(caminhoMembro(e)).data.unidades.hasAny(['*', u]);
+    }
+
+    // Cadastro: a empresa é criada no mesmo lote, com o id do próprio usuário
+    function criandoMinhaEmpresa(e) {
+      return logado() && e == request.auth.uid
+             && getAfter(caminhoEmpresa(e)).data.donoUid == request.auth.uid;
+    }
+
+    function cnpjOk(valor) {
+      return valor is string && valor.matches('^([0-9A-Z]{12}[0-9]{2})?$');
+    }
+
+    function telefoneOk(valor) {
+      return valor is string && valor.matches('^([0-9]{10,11})?$');
+    }
+
+    // ─── Login ───────────────────────────────────────────────────────
+    match /usuarios/{uid} {
+      allow read: if logado() && request.auth.uid == uid;
+      allow create: if logado()
+                    && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['nome', 'email', 'telefone', 'empresaId', 'criadoEm'])
+                    && texto(request.resource.data.nome, 1, 80)
+                    && request.resource.data.email == request.auth.token.email
+                    && telefoneOk(request.resource.data.telefone)
+                    && request.resource.data.empresaId == uid
+                    && request.resource.data.criadoEm == request.time;
+      allow update: if logado()
+                    && request.auth.uid == uid
+                    && (
+                      // o próprio usuário muda nome e telefone
+                      (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'telefone'])
+                        && texto(request.resource.data.nome, 1, 80)
+                        && telefoneOk(request.resource.data.telefone))
+                      // conta antiga sendo levada para a estrutura de empresa/unidades
+                      || (!('empresaId' in resource.data)
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['empresaId'])
+                        && request.resource.data.empresaId == uid)
+                    );
+      allow delete: if false;
+    }
+
+    // ─── Estrutura antiga (só leitura, para a migração automática) ───
+    match /farmacias/{farmaciaId} {
+      allow read: if logado() && farmaciaId == request.auth.uid;
+      allow write: if false;
+    }
+
+    // ─── Empresa (rede de farmácias) ─────────────────────────────────
+    match /empresas/{e} {
+      allow read: if ehMembro(e);
+      allow create: if logado()
+                    && e == request.auth.uid
+                    && request.resource.data.keys().hasOnly(['nome', 'donoUid', 'plano', 'criadoEm'])
+                    && texto(request.resource.data.nome, 0, 100)
+                    && request.resource.data.donoUid == request.auth.uid
+                    && request.resource.data.plano == 'gratuito'
+                    && request.resource.data.criadoEm == request.time;
+      allow update: if ehDono(e)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome'])
+                    && texto(request.resource.data.nome, 0, 100);
+      allow delete: if false;
+
+      // Quem acessa a empresa
+      match /membros/{uid} {
+        allow read: if logado() && (request.auth.uid == uid || administra(e));
+        allow create: if
+                      // o dono entra como primeiro membro, no cadastro
+                      (criandoMinhaEmpresa(e)
+                        && uid == request.auth.uid
+                        && request.resource.data.papel == 'dono'
+                        && request.resource.data.unidades == ['*']
+                        && request.resource.data.ativo == true)
+                      // depois, o dono adiciona a equipe (nunca outro dono)
+                      || (ehDono(e)
+                        && uid != request.auth.uid
+                        && request.resource.data.papel in ['gerente', 'farmaceutico', 'atendente']
+                        && request.resource.data.unidades is list
+                        && request.resource.data.ativo is bool);
+        // Ninguém muda o próprio acesso
+        allow update: if ehDono(e)
+                      && uid != request.auth.uid
+                      && request.resource.data.papel in ['gerente', 'farmaceutico', 'atendente'];
+        allow delete: if ehDono(e) && uid != request.auth.uid;
+      }
+
+      // Lojas da rede
+      match /unidades/{u} {
+        allow get: if acessaUnidade(e, u);
+        allow list: if veTodasUnidades(e);
+        allow create: if (criandoMinhaEmpresa(e) || ehDono(e))
+                      && request.resource.data.keys().hasOnly(['nome', 'apelido', 'cnpj', 'telefone', 'tipo', 'ativa', 'criadoEm'])
+                      && texto(request.resource.data.nome, 0, 100)
+                      && texto(request.resource.data.apelido, 0, 40)
+                      && cnpjOk(request.resource.data.cnpj)
+                      && telefoneOk(request.resource.data.telefone)
+                      && request.resource.data.tipo in ['matriz', 'filial', 'outra-empresa']
+                      && request.resource.data.ativa == true
+                      && request.resource.data.criadoEm == request.time;
+        allow update: if acessaUnidade(e, u)
+                      && administra(e)
+                      && request.resource.data.criadoEm == resource.data.criadoEm
+                      && request.resource.data.tipo in ['matriz', 'filial', 'outra-empresa']
+                      && (resource.data.tipo != 'matriz' || request.resource.data.tipo == 'matriz')
+                      && request.resource.data.ativa is bool
+                      && cnpjOk(request.resource.data.cnpj)
+                      && telefoneOk(request.resource.data.telefone);
+        // Unidade não se apaga (histórico fiscal): desativa com ativa = false
+        allow delete: if false;
+
+        match /{documento=**} {
+          allow read, write: if acessaUnidade(e, u);
+        }
+      }
+
+      match /fornecedores/{id} {
+        allow read: if ehMembro(e);
+        allow write: if administra(e);
+      }
+
+      match /funcionarios/{id} {
+        allow read, write: if administra(e);
+      }
+    }
+
+    // ─── XMLs (notas fiscais) compartilhados entre todas as farmácias ───
+    match /xmls/{chaveDeAcesso} {
+      allow read: if logado();
+      allow create: if logado()
+                    && chaveDeAcesso.matches('^[0-9]{44}$')
+                    && request.resource.data.enviadoPor == request.auth.uid
+                    && request.resource.data.conteudo is string;
+      allow update, delete: if false;
+    }
+  }
+}

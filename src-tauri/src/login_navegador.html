@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Entrar — SystemPharmanip</title>
+    <link rel="icon" href="/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      :root {
+        --teal: #2dd4bf; --teal-claro: #5eead4; --verde: #34d399;
+        --texto: #f1f5f9; --suave: #94a3b8; --apagado: #64748b;
+      }
+      html, body { height: 100%; }
+      body {
+        display: grid; place-items: center; padding: 24px; overflow: hidden;
+        font-family: Inter, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+        color: var(--texto); background: #020617; -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── Fundo: a mesma imagem do login do app, desfocada ── */
+      .fundo { position: fixed; inset: -40px; z-index: -3; background: url("/fundo.jpg") center / cover no-repeat;
+        filter: blur(14px) saturate(1.1); transform: scale(1.06); animation: zoom 30s ease-in-out infinite alternate; }
+      .veu { position: fixed; inset: 0; z-index: -2;
+        background:
+          radial-gradient(ellipse 65% 60% at 50% 45%, rgba(2,6,23,.25), rgba(2,6,23,.9)),
+          linear-gradient(rgba(2,6,23,.45), rgba(2,6,23,.7)); }
+      /* Aurora: luzes coloridas se movendo devagar */
+      .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+      .aurora span { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .45; mix-blend-mode: screen; }
+      .aurora .a1 { width: 620px; height: 620px; left: -160px; top: -180px; background: #0d9488; animation: vagar1 22s ease-in-out infinite alternate; }
+      .aurora .a2 { width: 540px; height: 540px; right: -140px; bottom: -200px; background: #059669; animation: vagar2 26s ease-in-out infinite alternate; }
+      .aurora .a3 { width: 420px; height: 420px; left: 55%; top: 10%; background: #0891b2; opacity: .35; animation: vagar3 30s ease-in-out infinite alternate; }
+      @keyframes vagar1 { to { transform: translate(220px, 160px) scale(1.15); } }
+      @keyframes vagar2 { to { transform: translate(-260px, -140px) scale(1.2); } }
+      @keyframes vagar3 { to { transform: translate(-320px, 220px) scale(.9); } }
+      /* Feixes de luz diagonais bem suaves */
+      .feixes { position: fixed; inset: -20%; z-index: -1; pointer-events: none; opacity: .5;
+        background: repeating-linear-gradient(115deg, transparent 0 140px, rgba(94,234,212,.035) 140px 210px, transparent 210px 360px);
+        animation: deslizar 40s linear infinite; }
+      @keyframes deslizar { to { transform: translateX(360px); } }
+      @keyframes zoom { to { transform: scale(1.14); } }
+      .particula { position: fixed; z-index: -1; width: 4px; height: 4px; border-radius: 50%; background: var(--teal-claro);
+        box-shadow: 0 0 10px 2px rgba(94,234,212,.7); opacity: 0; animation: subir 8s ease-in-out infinite; }
+      @keyframes subir { 0%, 100% { transform: translateY(0); opacity: 0; } 50% { transform: translateY(-70px); opacity: .9; } }
+
+      /* ── Card ── */
+      .card {
+        position: relative; width: min(440px, 100%); padding: 34px 36px 22px; text-align: center; border-radius: 28px;
+        background: linear-gradient(180deg, rgba(15,23,42,.88), rgba(2,6,23,.92));
+        backdrop-filter: blur(24px) saturate(1.2);
+        box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset, 0 40px 100px -20px rgba(0,0,0,.8), 0 0 80px -30px rgba(45,212,191,.35);
+        animation: entrar .8s cubic-bezier(.16,1,.3,1) both;
+      }
+      .card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none;
+        background: linear-gradient(140deg, rgba(94,234,212,.75), rgba(45,212,191,.12) 30%, rgba(255,255,255,.04) 55%, rgba(52,211,153,.55));
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+      @keyframes entrar { from { opacity: 0; transform: translateY(26px) scale(.97); filter: blur(6px); } }
+
+      .surgir { animation: surgir .6s cubic-bezier(.16,1,.3,1) both; }
+      .surgir:nth-child(2) { animation-delay: .08s } .surgir:nth-child(3) { animation-delay: .14s } .surgir:nth-child(4) { animation-delay: .2s }
+      @keyframes surgir { from { opacity: 0; transform: translateY(10px); } }
+
+      /* ── Logo ── */
+      .emblema { position: relative; width: 96px; height: 96px; margin: 0 auto; display: grid; place-items: center; }
+      .emblema::before { content: ""; position: absolute; inset: 6px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(45,212,191,.28), transparent 70%); filter: blur(6px); animation: pulsar 3s ease-in-out infinite; }
+      .anel { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(94,234,212,.45); animation: girar 16s linear infinite; }
+      .anel::after { content: ""; position: absolute; top: -4px; left: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%;
+        background: var(--teal-claro); box-shadow: 0 0 12px 3px rgba(94,234,212,.9); }
+      .emblema img { position: relative; width: 74px; filter: drop-shadow(0 6px 16px rgba(45,212,191,.45)); animation: boiar 4s ease-in-out infinite; }
+      @keyframes girar { to { transform: rotate(360deg); } }
+      @keyframes pulsar { 50% { opacity: .55; transform: scale(1.12); } }
+      @keyframes boiar { 50% { transform: translateY(-4px); } }
+
+      .marca { margin-top: 12px; font-size: 19px; font-weight: 800; letter-spacing: -.4px; color: #fff; }
+      .marca span { background: linear-gradient(90deg, var(--teal-claro), var(--verde)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+      .selo { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; padding: 5px 13px; border-radius: 999px;
+        font-size: 10.5px; font-weight: 700; letter-spacing: .14em; color: var(--teal-claro);
+        background: rgba(45,212,191,.08); border: 1px solid rgba(45,212,191,.28); }
+      .selo i { width: 6px; height: 6px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 8px var(--verde); animation: piscar 2s ease-in-out infinite; }
+      @keyframes piscar { 50% { opacity: .35; } }
+
+      h1 { margin-top: 16px; font-size: 27px; font-weight: 800; letter-spacing: -.6px; color: #fff; }
+      .sub { margin: 8px auto 0; max-width: 300px; font-size: 14px; line-height: 1.55; color: var(--suave); }
+
+      /* ── Etapas ── */
+      .etapas { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 22px 0 18px; font-size: 12.5px; color: var(--apagado); font-weight: 500; }
+      .etapa { display: flex; align-items: center; gap: 7px; transition: color .35s; }
+      .etapa b { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; font-size: 11px; font-weight: 700;
+        border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.03); transition: all .35s cubic-bezier(.34,1.56,.64,1); }
+      .etapa.atual { color: #fff; }
+      .etapa.atual b { background: linear-gradient(135deg, var(--teal-claro), var(--verde)); color: #042f2e; border-color: transparent;
+        box-shadow: 0 0 0 4px rgba(45,212,191,.15), 0 0 16px rgba(45,212,191,.55); transform: scale(1.08); }
+      .etapa.feita { color: var(--teal-claro); }
+      .etapa.feita b { border-color: rgba(45,212,191,.6); color: var(--teal-claro); background: rgba(45,212,191,.1); }
+      .traco { width: 22px; height: 1px; background: rgba(255,255,255,.12); position: relative; overflow: hidden; }
+      .traco.cheio::after { content: ""; position: absolute; inset: 0; background: var(--teal); animation: encher .4s ease-out both; }
+      @keyframes encher { from { transform: translateX(-100%); } }
+
+      /* ── Botão ── */
+      .botao { position: relative; width: 100%; height: 56px; display: flex; align-items: center; justify-content: center; gap: 12px;
+        border: 0; border-radius: 16px; cursor: pointer; overflow: hidden; font-family: inherit; font-size: 15.5px; font-weight: 600; line-height: 1; letter-spacing: -.1px;
+        background: #fff; color: #0f172a;
+        box-shadow: 0 0 0 1px rgba(255,255,255,.9) inset, 0 0 0 3px rgba(45,212,191,.45), 0 12px 32px -6px rgba(45,212,191,.45);
+        transition: transform .18s, box-shadow .25s, background .25s; }
+      .botao::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-18deg);
+        background: linear-gradient(90deg, transparent, rgba(45,212,191,.22), transparent); animation: brilho 3.2s ease-in-out infinite; }
+      @keyframes brilho { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+      .botao:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 0 1px #fff inset, 0 0 0 4px rgba(45,212,191,.7), 0 18px 40px -8px rgba(45,212,191,.6); }
+      .botao:active:not(:disabled) { transform: translateY(0) scale(.985); }
+      .botao:disabled { cursor: default; background: #e2e8f0; box-shadow: 0 0 0 3px rgba(148,163,184,.25); }
+      .botao:disabled::after { display: none; }
+      .botao.facebook { background: #1877f2; color: #fff; box-shadow: 0 0 0 3px rgba(24,119,242,.45), 0 12px 32px -6px rgba(24,119,242,.5); }
+      .botao.facebook:disabled { background: #3b82f6; }
+      .botao svg { width: 21px; height: 21px; flex-shrink: 0; }
+      .botao .seta { width: 18px; height: 18px; transition: transform .2s; }
+      .botao:hover .seta { transform: translateX(4px); }
+      .giro { width: 18px; height: 18px; border-radius: 50%; border: 2.2px solid rgba(15,23,42,.15); border-top-color: #0f172a; animation: girar .75s linear infinite; }
+      .facebook .giro { border-color: rgba(255,255,255,.3); border-top-color: #fff; }
+
+      .aviso { display: none; margin-top: 14px; padding: 11px 13px; border-radius: 12px; text-align: left; font-size: 13px; line-height: 1.45;
+        color: #fecdd3; background: rgba(244,63,94,.09); border: 1px solid rgba(244,63,94,.28); animation: surgir .3s ease both; }
+      .cancelar { margin-top: 16px; background: none; border: 0; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--apagado); transition: color .2s; }
+      .cancelar:hover { color: #e2e8f0; }
+
+      .rodape { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.06);
+        display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12px; color: var(--apagado); }
+      .rodape b { color: #cbd5e1; font-weight: 600; }
+      .rodape svg { width: 13px; height: 13px; color: var(--verde); }
+
+      /* ── Final ── */
+      .final { display: none; padding: 6px 0 4px; }
+      .final.mostrar { display: block; animation: surgir .5s cubic-bezier(.16,1,.3,1) both; }
+      .sucesso { position: relative; width: 84px; height: 84px; margin: 18px auto 2px; display: grid; place-items: center; border-radius: 50%;
+        background: radial-gradient(circle, rgba(52,211,153,.22), rgba(52,211,153,.06)); box-shadow: 0 0 0 1px rgba(52,211,153,.35);
+        animation: pulo .55s cubic-bezier(.34,1.56,.64,1) both; }
+      .sucesso::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 1px solid rgba(52,211,153,.25); animation: onda 1.8s ease-out infinite; }
+      .sucesso svg { width: 40px; height: 40px; color: var(--verde); }
+      .sucesso path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: tracar .5s .25s ease-out forwards; }
+      .final.cancelado .sucesso { background: rgba(148,163,184,.1); box-shadow: 0 0 0 1px rgba(148,163,184,.3); }
+      .final.cancelado .sucesso::before { display: none; }
+      .final.cancelado svg { color: var(--suave); }
+      .fechar { margin-top: 14px; font-size: 12px; color: var(--apagado); }
+      @keyframes pulo { from { transform: scale(0); } }
+      @keyframes onda { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+      @keyframes tracar { to { stroke-dashoffset: 0; } }
+      .confete { position: fixed; top: -12px; width: 8px; height: 12px; border-radius: 2px; opacity: .9; animation: cair linear forwards; }
+      @keyframes cair { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+    </style>
+  </head>
+  <body>
+    <div class="fundo"></div>
+    <div class="veu"></div>
+    <div class="aurora"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
+    <div class="feixes"></div>
+
+    <main class="card">
+      <div class="emblema surgir"><div class="anel"></div><img src="/logo.png" alt="" /></div>
+      <p class="marca surgir">System<span>Pharmanip</span></p>
+      <div class="selo surgir"><i></i>LOGIN SEGURO</div>
+
+      <section id="inicio" class="surgir">
+        <h1 id="titulo">Entrar com Google</h1>
+        <p class="sub">Escolha sua conta e o SystemPharmanip entra sozinho no aplicativo.</p>
+
+        <div class="etapas">
+          <div class="etapa atual" id="e1"><b>1</b>Conta</div>
+          <div class="traco" id="t1"></div>
+          <div class="etapa" id="e2"><b>2</b>Confirmar</div>
+          <div class="traco" id="t2"></div>
+          <div class="etapa" id="e3"><b>3</b>Pronto</div>
+        </div>
+
+        <button class="botao" id="botao" type="button"></button>
+        <div class="aviso" id="aviso"></div>
+        <button class="cancelar" id="cancelar" type="button">Cancelar e voltar ao aplicativo</button>
+      </section>
+
+      <section class="final" id="final">
+        <div class="sucesso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path id="iconeFinal" d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
+        <h1 id="tituloFinal">Tudo pronto!</h1>
+        <p class="sub" id="textoFinal"></p>
+        <p class="fechar" id="fechar">Esta aba vai fechar sozinha.</p>
+      </section>
+
+      <div class="rodape">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4.5" y="11" width="15" height="10" rx="2.5" /><path d="M8 11V7.5a4 4 0 0 1 8 0V11" /></svg>
+        Conexão protegida · <b>só neste computador</b>
+      </div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script>
+      const CONFIG = __CONFIG__;
+      const PROVEDOR = "__PROVEDOR__";
+      const CODIGO = "__CODIGO__";
+      const NOME = PROVEDOR === "facebook" ? "Facebook" : "Google";
+
+      const ICONE = PROVEDOR === "facebook"
+        ? '<svg viewBox="0 0 24 24"><path fill="#fff" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>'
+        : '<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+      const SETA = '<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+      const $ = (id) => document.getElementById(id);
+      const botao = $("botao");
+      const aviso = $("aviso");
+
+      document.title = "Entrar com " + NOME + " — SystemPharmanip";
+      $("titulo").textContent = "Entrar com " + NOME;
+      if (PROVEDOR === "facebook") botao.classList.add("facebook");
+
+      function botaoPronto() {
+        botao.disabled = false;
+        botao.innerHTML = ICONE + "<span>Continuar com " + NOME + "</span>" + SETA;
+      }
+
+      function botaoEsperando() {
+        botao.disabled = true;
+        botao.innerHTML = '<div class="giro"></div><span>Aguardando o ' + NOME + "...</span>";
+      }
+
+      function etapa(n) {
+        [1, 2, 3].forEach((i) => {
+          const el = $("e" + i);
+          el.className = "etapa" + (i < n ? " feita" : i === n ? " atual" : "");
+          el.querySelector("b").textContent = i < n ? "✓" : String(i);
+        });
+        $("t1").className = "traco" + (n > 1 ? " cheio" : "");
+        $("t2").className = "traco" + (n > 2 ? " cheio" : "");
+      }
+
+      function mostrarAviso(texto) {
+        aviso.textContent = texto || "";
+        aviso.style.display = texto ? "block" : "none";
+      }
+
+      function confetes() {
+        const cores = ["#2dd4bf", "#34d399", "#5eead4", "#a7f3d0", "#ffffff", "#22d3ee"];
+        for (let i = 0; i < 70; i++) {
+          const c = document.createElement("span");
+          c.className = "confete";
+          c.style.left = Math.random() * 100 + "vw";
+          c.style.background = cores[i % cores.length];
+          c.style.animationDuration = 1.8 + Math.random() * 1.8 + "s";
+          c.style.animationDelay = Math.random() * 0.4 + "s";
+          document.body.appendChild(c);
+        }
+      }
+
+      function telaFinal(sucesso, titulo, texto) {
+        $("inicio").style.display = "none";
+        const final = $("final");
+        final.className = "final mostrar" + (sucesso ? "" : " cancelado");
+        if (!sucesso) $("iconeFinal").setAttribute("d", "M7 7l10 10M17 7L7 17");
+        $("tituloFinal").textContent = titulo;
+        $("textoFinal").textContent = texto;
+        if (sucesso) confetes();
+        setTimeout(() => {
+          window.close();
+          $("fechar").textContent = "Pode fechar esta aba.";
+        }, 2800);
+      }
+
+      const MENSAGENS = {
+        "auth/popup-closed-by-user": "A janela do " + NOME + " foi fechada antes de terminar. Clique no botão para tentar de novo.",
+        "auth/cancelled-popup-request": "A janela do " + NOME + " foi fechada antes de terminar. Clique no botão para tentar de novo.",
+        "auth/popup-blocked": "O navegador bloqueou a janela do " + NOME + ". Permita pop-ups para este endereço e tente de novo.",
+        "auth/network-request-failed": "Sem conexão com a internet. Verifique sua rede e tente de novo.",
+        "auth/operation-not-allowed": "O login com " + NOME + " ainda não está ativado no Firebase.",
+        "auth/unauthorized-domain": "O endereço localhost não está autorizado no Firebase (Authentication › Configurações › Domínios autorizados).",
+        "auth/account-exists-with-different-credential": "Já existe uma conta com este e-mail usando outro método de login.",
+      };
+
+      botaoPronto();
+
+      let app = null;
+      try {
+        app = firebase.initializeApp(CONFIG);
+      } catch (e) {
+        mostrarAviso("Não foi possível carregar o login. Verifique sua internet e recarregue a página.");
+      }
+
+      botao.addEventListener("click", async () => {
+        if (!app) return;
+        mostrarAviso("");
+        etapa(2);
+        botaoEsperando();
+
+        try {
+          const provedor = PROVEDOR === "facebook" ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.GoogleAuthProvider();
+          if (PROVEDOR === "facebook") provedor.addScope("email");
+          else provedor.setCustomParameters({ prompt: "select_account" });
+
+          const resultado = await firebase.auth().signInWithPopup(provedor);
+          const credencial = resultado.credential || {};
+
+          const resposta = await fetch("/retorno?codigo=" + CODIGO, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ idToken: credencial.idToken || null, accessToken: credencial.accessToken || null }),
+          });
+          if (!resposta.ok) throw new Error("retorno");
+
+          etapa(3);
+          await firebase.auth().signOut(); // a sessão fica só no aplicativo
+          setTimeout(() => telaFinal(true, "Tudo pronto!", "Você já está conectado. Pode voltar ao SystemPharmanip."), 450);
+        } catch (e) {
+          etapa(1);
+          botaoPronto();
+          mostrarAviso(
+            (e && MENSAGENS[e.code]) ||
+              (e && e.message === "retorno"
+                ? "O login expirou ou o aplicativo foi fechado. Volte ao SystemPharmanip e clique em " + NOME + " de novo."
+                : "Não foi possível entrar agora. Tente de novo."),
+          );
+        }
+      });
+
+      $("cancelar").addEventListener("click", async () => {
+        try { await fetch("/cancelar?codigo=" + CODIGO, { method: "POST" }); } catch (e) {}
+        telaFinal(false, "Login cancelado", "Tudo bem! Pode voltar ao SystemPharmanip e entrar como preferir.");
+      });
+
+      for (let i = 0; i < 22; i++) {
+        const p = document.createElement("span");
+        p.className = "particula";
+        p.style.left = ((i * 41 + 13) % 100) + "%";
+        p.style.top = ((i * 59 + 7) % 100) + "%";
+        p.style.animationDelay = (i % 7) * 0.8 + "s";
+        const tamanho = [3, 4, 6, 9][i % 4];
+        p.style.width = p.style.height = tamanho + "px";
+        p.style.animationDuration = 7 + (i % 5) * 1.5 + "s";
+        document.body.appendChild(p);
+      }
+    </script>
+  </body>
+</html>

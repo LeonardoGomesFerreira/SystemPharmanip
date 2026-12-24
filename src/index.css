@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/inter";
+
+/* Telas baixas (notebooks): deixa tudo mais compacto para caber sem rolagem */
+@custom-variant baixo (@media (max-height: 760px));
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-950 font-sans text-slate-100 antialiased;
+}
+
+/* Janela da splash: fundo transparente para a logo aparecer solta na tela */
+html.janela-splash,
+html.janela-splash body,
+html.janela-splash #root {
+  background: transparent;
+}
+
+/* Programa desktop: a janela nunca rola; cada tela organiza o próprio espaço */
+body {
+  overflow: hidden;
+}
+
+/* Esconde o olho e o X nativos do Windows nos campos (o sistema tem o próprio botão) */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
+/* Calendário, relógio e listas nativas no tema escuro */
+:root {
+  color-scheme: dark;
+}
