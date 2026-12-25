@@ -49,9 +49,9 @@ console.log(`\n${negrito(`${NOME} — subindo o projeto para o GitHub`)}`);
 etapa(1, "Conferindo as ferramentas");
 if (!fs.existsSync(path.join(RAIZ, "package.json"))) parar(`Rode dentro da pasta ${NOME} (onde fica o package.json).`);
 const git = rodar("git --version");
-if (!git.ok) parar("O Git não está instalado.", "Instale:  winget install --id Git.Git\nDepois feche e abra o terminal de novo.");
+if (!git.ok) parar("O Git não está instalado.", "Baixe e instale:  https://git-scm.com\nDepois feche e abra o terminal de novo.");
 ok(git.stdout);
-if (!rodar("gh --version").ok) parar("O GitHub CLI (gh) não está instalado.", "Instale:  winget install --id GitHub.cli\nDepois feche e abra o terminal e rode:  gh auth login");
+if (!rodar("gh --version").ok) parar("O GitHub CLI (gh) não está instalado.", "Baixe e instale:  https://cli.github.com\nDepois feche e abra o terminal e rode:  gh auth login");
 if (!rodar("gh auth status").ok) parar("Você ainda não entrou no GitHub pelo terminal.", "Rode:  gh auth login   (GitHub.com -> HTTPS -> Yes -> Login with a web browser)");
 rodar("gh auth setup-git"); // o git passa a usar o login do gh no push
 ok("GitHub CLI logado");
