@@ -102,7 +102,13 @@ pub fn cancelar_login_navegador(estado: State<'_, LoginNavegadorEstado>) {
     parar_anterior(&estado);
 }
 
-fn servir(app: AppHandle, servidor: TcpListener, sinal: Arc<AtomicBool>, pagina: String, codigo: String) {
+fn servir(
+    app: AppHandle,
+    servidor: TcpListener,
+    sinal: Arc<AtomicBool>,
+    pagina: String,
+    codigo: String,
+) {
     let inicio = Instant::now();
     while !sinal.load(Ordering::SeqCst) && inicio.elapsed() < TEMPO_MAXIMO {
         match servidor.accept() {
@@ -111,7 +117,9 @@ fn servir(app: AppHandle, servidor: TcpListener, sinal: Arc<AtomicBool>, pagina:
                     break;
                 }
             }
-            Err(ref e) if e.kind() == ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(80)),
+            Err(ref e) if e.kind() == ErrorKind::WouldBlock => {
+                std::thread::sleep(Duration::from_millis(80))
+            }
             Err(_) => break,
         }
     }
@@ -192,7 +200,12 @@ fn atender(app: &AppHandle, mut conexao: TcpStream, pagina: &str, codigo: &str) 
 
     match (metodo, caminho) {
         ("GET", "/entrar") if codigo_certo => {
-            responder(&mut conexao, "200 OK", "text/html; charset=utf-8", pagina.as_bytes());
+            responder(
+                &mut conexao,
+                "200 OK",
+                "text/html; charset=utf-8",
+                pagina.as_bytes(),
+            );
             false
         }
         ("GET", "/logo.png") => {
@@ -230,7 +243,12 @@ fn atender(app: &AppHandle, mut conexao: TcpStream, pagina: &str, codigo: &str) 
             true
         }
         _ => {
-            responder(&mut conexao, "404 Not Found", "text/plain; charset=utf-8", b"Pagina nao encontrada");
+            responder(
+                &mut conexao,
+                "404 Not Found",
+                "text/plain; charset=utf-8",
+                b"Pagina nao encontrada",
+            );
             false
         }
     }

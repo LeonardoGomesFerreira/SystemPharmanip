@@ -6,6 +6,7 @@ import AreaLogada from "@/routes/AreaLogada";
 import SessaoProvider from "@/components/layout/SessaoProvider";
 import TelaCarregando from "@/components/layout/TelaCarregando";
 import Notificacoes from "@/components/layout/Notificacoes";
+import Atualizacao from "@/components/layout/Atualizacao";
 
 function App() {
   const { usuario, carregando } = useAuth();
@@ -13,6 +14,7 @@ function App() {
   return (
     <Tooltip.Provider delayDuration={250}>
       <Notificacoes />
+      <Atualizacao />
       <AnimatePresence mode="wait">
         {carregando ? (
           <TelaCarregando key="carregando" />

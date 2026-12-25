@@ -1,7 +1,7 @@
 {
   "name": "systempharmanip",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -33,6 +33,7 @@
     "@tauri-apps/plugin-opener": "^2.7.3",
     "@tauri-apps/plugin-process": "~2.4.0",
     "@tauri-apps/plugin-store": "~2.5.1",
+    "@tauri-apps/plugin-updater": "~2.14.1",
     "@tauri-apps/plugin-window-state": "~2.5.1",
     "@tiptap/pm": "^3.35.3",
     "@tiptap/react": "^3.35.3",
